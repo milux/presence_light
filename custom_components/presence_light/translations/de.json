@@ -1,0 +1,200 @@
+{
+  "title": "Präsenzlicht",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Präsenzlicht – Standardwerte",
+        "description": "Globale Standardwerte. Jeder Bereich kann sie überschreiben. Bereiche danach über „Bereich hinzufügen“ am Eintrag anlegen.",
+        "data": {
+          "fade_time": "Fade-Zeit",
+          "hold_time": "Haltezeit",
+          "lux_threshold": "Lux-Schwelle",
+          "minimal_brightness": "Helligkeit im Nachtmodus",
+          "color_temperature": "Farbtemperatur",
+          "minimal_color_temperature": "Farbtemperatur im Nachtmodus",
+          "contact_failsafe_s": "Sicherheitsabschaltung nach Kontaktöffnung",
+          "parameterless": "Parameterlos einschalten (Geräte-Fade)",
+          "sync_on_level": "OnLevel nachführen",
+          "trigger_on_dark": "Bei Dunkelheit während Belegung einschalten",
+          "correct_drift": "Abweichungen automatisch korrigieren",
+          "dry_run": "Dry Run"
+        },
+        "data_description": {
+          "trigger_on_dark": "Ist der Raum bereits belegt, wenn es dunkel wird (Sonne unter dem Horizont oder Lux unter der Schwelle), wird das Licht auch ohne neue Bewegung eingeschaltet.",
+          "correct_drift": "Weicht der Gerätewert vom Sollwert ab (zum Beispiel nach einer manuellen Änderung), wird er automatisch erneut geschrieben. Ohne diese Option werden Abweichungen nur angezeigt.",
+          "contact_failsafe_s": "Nach einer Kontaktöffnung wird das Licht nach dieser Zeit wieder ausgeschaltet, wenn in der Zwischenzeit keine Präsenz erkannt wurde. 0 schaltet die Sicherheitsabschaltung ab.",
+          "sync_on_level": "Bei parameterlosem Einschalten wird der OnLevel immer geschrieben, weil nur er die Helligkeit überträgt (auch im Nachtmodus). Ohne parameterloses Einschalten gilt die Option strikt: Ist sie aus, bleibt der OnLevel des Geräts unverändert und die Helligkeit steht im Einschaltbefehl."
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Präsenzlicht ist bereits eingerichtet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Präsenzlicht – Standardwerte",
+        "data": {
+          "fade_time": "Fade-Zeit",
+          "hold_time": "Haltezeit",
+          "lux_threshold": "Lux-Schwelle",
+          "minimal_brightness": "Helligkeit im Nachtmodus",
+          "color_temperature": "Farbtemperatur",
+          "minimal_color_temperature": "Farbtemperatur im Nachtmodus",
+          "contact_failsafe_s": "Sicherheitsabschaltung nach Kontaktöffnung",
+          "parameterless": "Parameterlos einschalten (Geräte-Fade)",
+          "sync_on_level": "OnLevel nachführen",
+          "trigger_on_dark": "Bei Dunkelheit während Belegung einschalten",
+          "correct_drift": "Abweichungen automatisch korrigieren",
+          "dry_run": "Dry Run"
+        },
+        "data_description": {
+          "trigger_on_dark": "Ist der Raum bereits belegt, wenn es dunkel wird (Sonne unter dem Horizont oder Lux unter der Schwelle), wird das Licht auch ohne neue Bewegung eingeschaltet.",
+          "correct_drift": "Weicht der Gerätewert vom Sollwert ab (zum Beispiel nach einer manuellen Änderung), wird er automatisch erneut geschrieben. Ohne diese Option werden Abweichungen nur angezeigt.",
+          "contact_failsafe_s": "Nach einer Kontaktöffnung wird das Licht nach dieser Zeit wieder ausgeschaltet, wenn in der Zwischenzeit keine Präsenz erkannt wurde. 0 schaltet die Sicherheitsabschaltung ab.",
+          "sync_on_level": "Bei parameterlosem Einschalten wird der OnLevel immer geschrieben, weil nur er die Helligkeit überträgt (auch im Nachtmodus). Ohne parameterloses Einschalten gilt die Option strikt: Ist sie aus, bleibt der OnLevel des Geräts unverändert und die Helligkeit steht im Einschaltbefehl."
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "room": {
+      "entry_type": "Bereich",
+      "initiate_flow": {
+        "user": "Bereich hinzufügen",
+        "reconfigure": "Bereich bearbeiten"
+      },
+      "step": {
+        "user": {
+          "title": "Neuer Bereich",
+          "data": {
+            "name": "Name",
+            "presence": "Präsenzsensor",
+            "target": "Leuchten (Bereich, Gerät oder Entität)"
+          }
+        },
+        "reconfigure": {
+          "title": "Bereich bearbeiten",
+          "data": {
+            "name": "Name",
+            "presence": "Präsenzsensor",
+            "target": "Leuchten (Bereich, Gerät oder Entität)"
+          }
+        },
+        "overrides": {
+          "title": "Überschreibungen",
+          "description": "Leere Felder und „erben“ verwenden den globalen Standard:\n\nFade-Zeit {fade_time} · Haltezeit {hold_time} · Lux-Schwelle {lux_threshold} · Helligkeit im Nachtmodus {minimal_brightness} · Farbtemperatur {color_temperature} · Farbtemperatur im Nachtmodus {minimal_color_temperature} · Sicherheitsabschaltung nach Kontaktöffnung {contact_failsafe_s}",
+          "sections": {
+            "overrides": {
+              "name": "Eigene Werte",
+              "data": {
+                "fade_time": "Fade-Zeit",
+                "hold_time": "Haltezeit",
+                "lux_threshold": "Lux-Schwelle",
+                "minimal_brightness": "Helligkeit im Nachtmodus",
+                "color_temperature": "Farbtemperatur",
+                "minimal_color_temperature": "Farbtemperatur im Nachtmodus",
+                "minimal_helper": "Nachtmodus-Helfer",
+                "lux_sensor": "Lux-Sensor",
+                "contacts": "Tür-/Fensterkontakte",
+                "contact_failsafe_s": "Sicherheitsabschaltung nach Kontaktöffnung",
+                "parameterless": "Parameterlos einschalten",
+                "sync_on_level": "OnLevel nachführen",
+                "trigger_on_dark": "Bei Dunkelheit während Belegung einschalten",
+                "correct_drift": "Abweichungen automatisch korrigieren",
+                "dry_run": "Dry Run"
+              },
+              "data_description": {
+                "trigger_on_dark": "Ist der Raum bereits belegt, wenn es dunkel wird (Sonne unter dem Horizont oder Lux unter der Schwelle), wird das Licht auch ohne neue Bewegung eingeschaltet.",
+                "correct_drift": "Weicht der Gerätewert vom Sollwert ab (zum Beispiel nach einer manuellen Änderung), wird er automatisch erneut geschrieben. Ohne diese Option werden Abweichungen nur angezeigt.",
+                "contact_failsafe_s": "Nach einer Kontaktöffnung wird das Licht nach dieser Zeit wieder ausgeschaltet, wenn in der Zwischenzeit keine Präsenz erkannt wurde. 0 schaltet die Sicherheitsabschaltung ab.",
+                "sync_on_level": "Bei parameterlosem Einschalten wird der OnLevel immer geschrieben, weil nur er die Helligkeit überträgt (auch im Nachtmodus). Ohne parameterloses Einschalten gilt die Option strikt: Ist sie aus, bleibt der OnLevel des Geräts unverändert und die Helligkeit steht im Einschaltbefehl.",
+                "minimal_helper": "Ist der Helfer eingeschaltet, gilt der Nachtmodus (Helligkeit und Farbtemperatur im Nachtmodus). Ändert er seinen Zustand, während Leuchten an sind, wird der neue Wert sofort mit der Fade-Zeit angewendet; ausgeschaltete Leuchten bekommen ihn beim nächsten Einschalten."
+              }
+            }
+          }
+        },
+        "devices": {
+          "title": "Gerätezuordnung",
+          "description": "Automatisch erkannt:\n\n{preview}\n\nNur bei Lücken oder Mehrdeutigkeit manuell setzen.",
+          "data": {
+            "manual_on_level": "OnLevel-Entitäten (manuell)",
+            "manual_hold_time": "Haltezeit-Entität (manuell)"
+          }
+        }
+      },
+      "error": {
+        "target_empty": "Mindestens einen Bereich, ein Gerät oder eine Leuchte auswählen."
+      },
+      "abort": {
+        "reconfigure_successful": "Bereich aktualisiert."
+      }
+    }
+  },
+  "selector": {
+    "tri": {
+      "options": {
+        "inherit": "Erben (Standard)",
+        "enabled": "Ja",
+        "disabled": "Nein"
+      }
+    }
+  },
+  "entity": {
+    "switch": {
+      "automation_enabled": {
+        "name": "Automatik"
+      },
+      "dry_run": {
+        "name": "Dry Run"
+      }
+    },
+    "number": {
+      "fade_time": {
+        "name": "Fade-Zeit"
+      },
+      "hold_time": {
+        "name": "Haltezeit"
+      }
+    },
+    "sensor": {
+      "status": {
+        "name": "Status",
+        "state": {
+          "ready": "Bereit",
+          "on": "Ein",
+          "off": "Aus"
+        }
+      },
+      "sync": {
+        "name": "Geräte-Abgleich",
+        "state": {
+          "in_sync": "Synchron",
+          "pending": "Ausstehend",
+          "drifted": "Abweichend",
+          "incomplete": "Unvollständig",
+          "unreachable": "Nicht erreichbar",
+          "error": "Fehler"
+        }
+      }
+    },
+    "button": {
+      "rediscover_devices": {
+        "name": "Gerätewerte neu schreiben"
+      }
+    }
+  },
+  "services": {
+    "explain": {
+      "name": "Erklären",
+      "description": "Liefert Zuordnung, Einstellungen und Entscheidungsprotokoll der Bereiche.",
+      "fields": {
+        "room": {
+          "name": "Bereich",
+          "description": "Bereichsname. Leer = alle."
+        }
+      }
+    }
+  }
+}

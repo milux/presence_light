@@ -1,0 +1,15 @@
+{
+  "domain": "presence_light",
+  "name": "Presence Light",
+  "after_dependencies": ["matter", "mqtt", "logbook", "sun", "input_boolean"],
+  "codeowners": [],
+  "config_flow": true,
+  "dependencies": ["light", "number"],
+  "documentation": "https://github.com/milux/presence_light",
+  "integration_type": "service",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/milux/presence_light/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.2.0"
+}

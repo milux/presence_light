@@ -1,0 +1,200 @@
+{
+  "title": "Presence Light",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Presence light – defaults",
+        "description": "Global defaults. Each room can override them. Add rooms afterwards via \"Add room\" on the entry.",
+        "data": {
+          "fade_time": "Fade time",
+          "hold_time": "Hold time",
+          "lux_threshold": "Lux threshold",
+          "minimal_brightness": "Night mode brightness",
+          "color_temperature": "Color temperature",
+          "minimal_color_temperature": "Night mode color temperature",
+          "contact_failsafe_s": "Failsafe after contact opened",
+          "parameterless": "Turn on parameterless (device fade)",
+          "sync_on_level": "Keep OnLevel in sync",
+          "trigger_on_dark": "Turn on when it gets dark during occupancy",
+          "correct_drift": "Correct drift automatically",
+          "dry_run": "Dry Run"
+        },
+        "data_description": {
+          "trigger_on_dark": "If the room is already occupied when it gets dark (sun below the horizon or lux below the threshold), the light is switched on even without new motion.",
+          "correct_drift": "If the device value differs from the target value (for example after a manual change), it is written again automatically. Without this option, deviations are only shown.",
+          "contact_failsafe_s": "After a contact opens, the light is switched off again after this time if no presence was detected in the meantime. 0 disables the failsafe.",
+          "sync_on_level": "With parameterless switching the OnLevel is always written, because it is the only way to pass the brightness (night mode included). Without parameterless switching the option is strict: when off, the device's OnLevel is left untouched and the brightness is sent with the turn-on call."
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Presence light is already set up."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Presence light – defaults",
+        "data": {
+          "fade_time": "Fade time",
+          "hold_time": "Hold time",
+          "lux_threshold": "Lux threshold",
+          "minimal_brightness": "Night mode brightness",
+          "color_temperature": "Color temperature",
+          "minimal_color_temperature": "Night mode color temperature",
+          "contact_failsafe_s": "Failsafe after contact opened",
+          "parameterless": "Turn on parameterless (device fade)",
+          "sync_on_level": "Keep OnLevel in sync",
+          "trigger_on_dark": "Turn on when it gets dark during occupancy",
+          "correct_drift": "Correct drift automatically",
+          "dry_run": "Dry Run"
+        },
+        "data_description": {
+          "trigger_on_dark": "If the room is already occupied when it gets dark (sun below the horizon or lux below the threshold), the light is switched on even without new motion.",
+          "correct_drift": "If the device value differs from the target value (for example after a manual change), it is written again automatically. Without this option, deviations are only shown.",
+          "contact_failsafe_s": "After a contact opens, the light is switched off again after this time if no presence was detected in the meantime. 0 disables the failsafe.",
+          "sync_on_level": "With parameterless switching the OnLevel is always written, because it is the only way to pass the brightness (night mode included). Without parameterless switching the option is strict: when off, the device's OnLevel is left untouched and the brightness is sent with the turn-on call."
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "room": {
+      "entry_type": "Room",
+      "initiate_flow": {
+        "user": "Add room",
+        "reconfigure": "Edit room"
+      },
+      "step": {
+        "user": {
+          "title": "New room",
+          "data": {
+            "name": "Name",
+            "presence": "Presence sensor",
+            "target": "Lights (area, device or entity)"
+          }
+        },
+        "reconfigure": {
+          "title": "Edit room",
+          "data": {
+            "name": "Name",
+            "presence": "Presence sensor",
+            "target": "Lights (area, device or entity)"
+          }
+        },
+        "overrides": {
+          "title": "Overrides",
+          "description": "Empty fields and \"inherit\" use the global default:\n\nfade time {fade_time} · hold time {hold_time} · lux threshold {lux_threshold} · night mode brightness {minimal_brightness} · color temperature {color_temperature} · night mode color temperature {minimal_color_temperature} · failsafe after contact opened {contact_failsafe_s}",
+          "sections": {
+            "overrides": {
+              "name": "Own values",
+              "data": {
+                "fade_time": "Fade time",
+                "hold_time": "Hold time",
+                "lux_threshold": "Lux threshold",
+                "minimal_brightness": "Night mode brightness",
+                "color_temperature": "Color temperature",
+                "minimal_color_temperature": "Night mode color temperature",
+                "minimal_helper": "Night mode helper",
+                "lux_sensor": "Lux sensor",
+                "contacts": "Door/window contacts",
+                "contact_failsafe_s": "Failsafe after contact opened",
+                "parameterless": "Turn on parameterless",
+                "sync_on_level": "Keep OnLevel in sync",
+                "trigger_on_dark": "Turn on when it gets dark during occupancy",
+                "correct_drift": "Correct drift automatically",
+                "dry_run": "Dry Run"
+              },
+              "data_description": {
+                "trigger_on_dark": "If the room is already occupied when it gets dark (sun below the horizon or lux below the threshold), the light is switched on even without new motion.",
+                "correct_drift": "If the device value differs from the target value (for example after a manual change), it is written again automatically. Without this option, deviations are only shown.",
+                "contact_failsafe_s": "After a contact opens, the light is switched off again after this time if no presence was detected in the meantime. 0 disables the failsafe.",
+                "sync_on_level": "With parameterless switching the OnLevel is always written, because it is the only way to pass the brightness (night mode included). Without parameterless switching the option is strict: when off, the device's OnLevel is left untouched and the brightness is sent with the turn-on call.",
+                "minimal_helper": "When the helper is on, night mode applies (night mode brightness and color temperature). If it changes while lights are on, the new values are applied immediately with the fade time; lights that are off get them on their next turn-on."
+              }
+            }
+          }
+        },
+        "devices": {
+          "title": "Device mapping",
+          "description": "Detected automatically:\n\n{preview}\n\nOnly set manually for gaps or ambiguity.",
+          "data": {
+            "manual_on_level": "OnLevel entities (manual)",
+            "manual_hold_time": "Hold time entity (manual)"
+          }
+        }
+      },
+      "error": {
+        "target_empty": "Select at least one area, device or light."
+      },
+      "abort": {
+        "reconfigure_successful": "Room updated."
+      }
+    }
+  },
+  "selector": {
+    "tri": {
+      "options": {
+        "inherit": "Inherit (default)",
+        "enabled": "Yes",
+        "disabled": "No"
+      }
+    }
+  },
+  "entity": {
+    "switch": {
+      "automation_enabled": {
+        "name": "Automation"
+      },
+      "dry_run": {
+        "name": "Dry Run"
+      }
+    },
+    "number": {
+      "fade_time": {
+        "name": "Fade time"
+      },
+      "hold_time": {
+        "name": "Hold time"
+      }
+    },
+    "sensor": {
+      "status": {
+        "name": "Status",
+        "state": {
+          "ready": "Ready",
+          "on": "On",
+          "off": "Off"
+        }
+      },
+      "sync": {
+        "name": "Device sync",
+        "state": {
+          "in_sync": "In sync",
+          "pending": "Pending",
+          "drifted": "Drifted",
+          "incomplete": "Incomplete",
+          "unreachable": "Unreachable",
+          "error": "Error"
+        }
+      }
+    },
+    "button": {
+      "rediscover_devices": {
+        "name": "Rewrite device values"
+      }
+    }
+  },
+  "services": {
+    "explain": {
+      "name": "Explain",
+      "description": "Returns mapping, settings and decision log of the rooms.",
+      "fields": {
+        "room": {
+          "name": "Room",
+          "description": "Room name. Empty = all."
+        }
+      }
+    }
+  }
+}
