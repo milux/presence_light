@@ -178,18 +178,18 @@ def test_target_helper_unavailable_counts_as_inactive() -> None:
 
 def test_light_data_path_a() -> None:
     item = compute_setpoint(resolve_settings({}, {}), None)
-    assert build_light_data(item, False, 1.0) == {
+    assert build_light_data(item, True, 1.0) == {
         "brightness": 255,
         "transition": 1.0,
     }
-    assert build_light_data(item, False, 0.01)["transition"] == 0.1
+    assert build_light_data(item, True, 0.01)["transition"] == 0.1
 
 
 def test_light_data_path_b_without_parameter() -> None:
     item = compute_setpoint(resolve_settings(HELPER_DEFAULTS, {}), "on")
-    assert build_light_data(item, True, 1.0) == {"color_temp_kelvin": 2200}
+    assert build_light_data(item, False, 1.0) == {"color_temp_kelvin": 2200}
     item = compute_setpoint(resolve_settings({}, {}), None)
-    assert build_light_data(item, True, 1.0) == {}
+    assert build_light_data(item, False, 1.0) == {}
 
 
 @pytest.mark.parametrize(("fade", "expected"), [(0.1, 1.2), (1.0, 1.2), (3.0, 3.2)])
@@ -199,13 +199,23 @@ def test_verification_delay(fade: float, expected: float) -> None:
 
 def test_settings_inheritance() -> None:
     s = resolve_settings(
-        {"hold_time": 20, "parameterless": True, "fade_time": 2.0},
-        {"hold_time": 5, "parameterless": False, "fade_time": None},
+        {"hold_time": 20, "mode": "device_fade", "fade_time": 2.0},
+        {"hold_time": 5, "fade_time": None},
     )
     assert s.hold_time == 5
-    assert s.parameterless is False
+    assert s.mode == "device_fade"
+    assert s.device_fade is True
     assert s.fade_time == 2.0
     assert resolve_settings({}, {}).hold_time == 10
+    assert resolve_settings({}, {}).mode == "parameter_sync"
+
+
+def test_room_mode_overrides_global() -> None:
+    s = resolve_settings({"mode": "device_fade"}, {"mode": "calls_only"})
+    assert s.mode == "calls_only"
+    assert resolve_settings({"mode": "calls_only"}, {}).mode == "calls_only"
+    assert resolve_settings({}, {"mode": "calls_only"}).mode == "calls_only"
+    assert resolve_settings({}, {}).mode == "parameter_sync"
 
 
 def test_pending_timeout() -> None:

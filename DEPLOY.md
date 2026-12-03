@@ -9,21 +9,21 @@ English; only `translations/de.json` holds German UI text.
 
 ## 1. Copy
 
-The archive lives at `praesenzlicht-prototyp/dist/presence_light-0.2.0.tar.gz` (27 KB).
+The archive lives at `praesenzlicht-prototyp/dist/presence_light-0.3.0.tar.gz` (29 KB).
 
 **Option A – on the HA host, unpack inside `/config`:**
 
 ```bash
 # on the HA host, in the /config folder
-tar -xzf presence_light-0.2.0.tar.gz
+tar -xzf presence_light-0.3.0.tar.gz
 ls custom_components/presence_light/manifest.json
 ```
 
 **Option B – from your machine:**
 
 ```bash
-scp dist/presence_light-0.2.0.tar.gz root@homeassistant:/tmp/
-ssh root@homeassistant "cd /config && tar -xzf /tmp/presence_light-0.2.0.tar.gz"
+scp dist/presence_light-0.3.0.tar.gz root@homeassistant:/tmp/
+ssh root@homeassistant "cd /config && tar -xzf /tmp/presence_light-0.3.0.tar.gz"
 ```
 
 Make sure `/config/custom_components/presence_light/manifest.json` exists afterwards and that no
@@ -39,7 +39,7 @@ entities keep their IDs.
 
 ```bash
 rm -rf /config/custom_components/presence_light
-tar -xzf presence_light-0.2.0.tar.gz       # in the /config folder
+tar -xzf presence_light-0.3.0.tar.gz       # in the /config folder
 ```
 
 Important: do not leave `__pycache__` behind (the `rm -rf` takes care of that) and restart

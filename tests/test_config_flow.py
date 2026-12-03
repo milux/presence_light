@@ -21,8 +21,7 @@ USER_INPUT = {
     "fade_time": 1.0,
     "hold_time": 10,
     "color_temperature": 2700,
-    "parameterless": False,
-    "sync_on_level": True,
+    "mode": "parameter_sync",
     "trigger_on_dark": False,
     "correct_drift": False,
     "dry_run": True,
@@ -50,7 +49,7 @@ async def test_defaults_and_single_instance(hass: HomeAssistant) -> None:
     assert options["hold_time"] == 10
     assert isinstance(options["hold_time"], int)
     assert options["color_temperature"] == 2700
-    assert options["parameterless"] is False
+    assert options["mode"] == "parameter_sync"
     assert options["dry_run"] is True
     assert "lux_threshold" not in options
 
@@ -84,7 +83,7 @@ async def test_room_add(hass: HomeAssistant) -> None:
     assert result["step_id"] == "overrides"
     result = await manager.async_configure(
         result["flow_id"],
-        {"overrides": {"fade_time": 2.5, "parameterless": "enabled", "hold_time": 15}},
+        {"overrides": {"fade_time": 2.5, "mode": "device_fade", "hold_time": 15}},
     )
     assert result["step_id"] == "devices"
     result = await manager.async_configure(result["flow_id"], {})
@@ -93,7 +92,7 @@ async def test_room_add(hass: HomeAssistant) -> None:
     assert sub.title == "Bathroom"
     assert sub.data["fade_time"] == 2.5
     assert sub.data["hold_time"] == 15
-    assert sub.data["parameterless"] is True
+    assert sub.data["mode"] == "device_fade"
     assert "correct_drift" not in sub.data
     assert sub.data["target"] == {"entity_id": ["light.bathroom_1"]}
 
@@ -177,3 +176,32 @@ def test_numeric_fields_stay_emptyable() -> None:
 def test_empty_numbers_are_dropped() -> None:
     """Empty input must not become a stored override."""
     assert _clean_input({"fade_time": "", "hold_time": None}, room=True) == {}
+
+
+def test_mode_selector_offers_the_hierarchy() -> None:
+    from homeassistant.helpers.selector import SelectSelector
+
+    def selector(room: bool) -> SelectSelector:
+        for marker, value in _fields(DEFAULTS, room=room).items():
+            if getattr(marker, "schema", None) == "mode":
+                assert isinstance(value, SelectSelector)
+                return value
+        raise AssertionError("mode field missing")
+
+    assert selector(False).config["options"] == [
+        "device_fade",
+        "parameter_sync",
+        "calls_only",
+    ]
+    assert selector(True).config["options"] == [
+        "inherit",
+        "device_fade",
+        "parameter_sync",
+        "calls_only",
+    ]
+
+
+def test_inherit_is_dropped_for_rooms() -> None:
+    assert _clean_input({"mode": "inherit"}, room=True) == {}
+    assert _clean_input({"mode": "calls_only"}, room=True) == {"mode": "calls_only"}
+    assert _clean_input({"mode": "device_fade"}, room=False) == {"mode": "device_fade"}

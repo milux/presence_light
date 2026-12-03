@@ -48,6 +48,7 @@ from .const import (
     CONF_MINIMAL_BRIGHTNESS,
     CONF_MINIMAL_COLOR_TEMPERATURE,
     CONF_MINIMAL_HELPER,
+    CONF_MODE,
     CONF_NAME,
     CONF_OVERRIDES,
     CONF_PRESENCE,
@@ -56,6 +57,9 @@ from .const import (
     DOMAIN,
     FLOAT_KEYS,
     INT_KEYS,
+    MODE_CHOICES,
+    MODE_INHERIT,
+    MODES,
     SETTING_KEYS,
     SUBENTRY_ROOM,
 )
@@ -66,6 +70,22 @@ TRI_SELECTOR = SelectSelector(
     SelectSelectorConfig(
         options=["inherit", "enabled", "disabled"],
         translation_key="tri",
+        mode=SelectSelectorMode.DROPDOWN,
+    )
+)
+
+MODE_SELECTOR_GLOBAL = SelectSelector(
+    SelectSelectorConfig(
+        options=list(MODES),
+        translation_key="mode",
+        mode=SelectSelectorMode.DROPDOWN,
+    )
+)
+
+MODE_SELECTOR_ROOM = SelectSelector(
+    SelectSelectorConfig(
+        options=list(MODE_CHOICES),
+        translation_key="mode",
         mode=SelectSelectorMode.DROPDOWN,
     )
 )
@@ -99,6 +119,19 @@ def _fields(defaults: Mapping[str, Any], *, room: bool) -> dict[Any, Any]:
     fields: dict[Any, Any] = {
         _opt(CONF_FADE_TIME, defaults.get(CONF_FADE_TIME)): _number_field(0.1, 60, 0.1, "s"),
         _opt(CONF_HOLD_TIME, defaults.get(CONF_HOLD_TIME)): _number_field(1, 65534, 1, "s"),
+        **(
+            {
+                vol.Optional(
+                    CONF_MODE, default=defaults.get(CONF_MODE) or MODE_INHERIT
+                ): MODE_SELECTOR_ROOM
+            }
+            if room
+            else {
+                vol.Required(
+                    CONF_MODE, default=defaults.get(CONF_MODE, DEFAULTS[CONF_MODE])
+                ): MODE_SELECTOR_GLOBAL
+            }
+        ),
         _opt(CONF_LUX_THRESHOLD, defaults.get(CONF_LUX_THRESHOLD)): _number_field(
             0, 100000, 1, "lx"
         ),
@@ -144,6 +177,13 @@ def _clean_input(data: Mapping[str, Any], *, room: bool) -> dict[str, Any]:
     result: dict[str, Any] = {}
     for key, value in data.items():
         if key not in SETTING_KEYS:
+            continue
+        if key == CONF_MODE:
+            if value in (None, "") or value == MODE_INHERIT:
+                continue
+            if value not in MODES:
+                continue
+            result[key] = value
             continue
         if key in BOOL_KEYS:
             if room:

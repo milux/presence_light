@@ -15,11 +15,10 @@ CONF_LUX_THRESHOLD: Final = "lux_threshold"
 CONF_MINIMAL_BRIGHTNESS: Final = "minimal_brightness"
 CONF_COLOR_TEMPERATURE: Final = "color_temperature"
 CONF_MINIMAL_COLOR_TEMPERATURE: Final = "minimal_color_temperature"
-CONF_PARAMETERLESS: Final = "parameterless"
+CONF_MODE: Final = "mode"
 CONF_MINIMAL_HELPER: Final = "minimal_helper"
 CONF_LUX_SENSOR: Final = "lux_sensor"
 CONF_CONTACTS: Final = "contacts"
-CONF_SYNC_ON_LEVEL: Final = "sync_on_level"
 CONF_TRIGGER_ON_DARK: Final = "trigger_on_dark"
 CONF_CONTACT_FAILSAFE_S: Final = "contact_failsafe_s"
 CONF_CORRECT_DRIFT: Final = "correct_drift"
@@ -34,6 +33,14 @@ CONF_MANUAL_HOLD_TIME: Final = "manual_hold_time"
 CONF_AUTOMATION_ENABLED: Final = "automation_enabled"
 CONF_OVERRIDES: Final = "overrides"
 
+# Switching behaviour, ordered from device-driven to command-only.
+MODE_INHERIT: Final = "inherit"
+MODE_DEVICE_FADE: Final = "device_fade"
+MODE_PARAMETER_SYNC: Final = "parameter_sync"
+MODE_CALLS_ONLY: Final = "calls_only"
+MODES: Final = (MODE_DEVICE_FADE, MODE_PARAMETER_SYNC, MODE_CALLS_ONLY)
+MODE_CHOICES: Final = (MODE_INHERIT, *MODES)
+
 SETTING_KEYS: Final = (
     CONF_FADE_TIME,
     CONF_HOLD_TIME,
@@ -41,19 +48,16 @@ SETTING_KEYS: Final = (
     CONF_MINIMAL_BRIGHTNESS,
     CONF_COLOR_TEMPERATURE,
     CONF_MINIMAL_COLOR_TEMPERATURE,
-    CONF_PARAMETERLESS,
+    CONF_MODE,
     CONF_MINIMAL_HELPER,
     CONF_LUX_SENSOR,
     CONF_CONTACTS,
-    CONF_SYNC_ON_LEVEL,
     CONF_TRIGGER_ON_DARK,
     CONF_CONTACT_FAILSAFE_S,
     CONF_CORRECT_DRIFT,
     CONF_DRY_RUN,
 )
 BOOL_KEYS: Final = (
-    CONF_PARAMETERLESS,
-    CONF_SYNC_ON_LEVEL,
     CONF_TRIGGER_ON_DARK,
     CONF_CORRECT_DRIFT,
     CONF_DRY_RUN,
@@ -77,8 +81,7 @@ DEFAULTS: Final[dict[str, Any]] = {
     CONF_MINIMAL_BRIGHTNESS: 1,
     CONF_COLOR_TEMPERATURE: None,
     CONF_MINIMAL_COLOR_TEMPERATURE: 2200,
-    CONF_PARAMETERLESS: False,
-    CONF_SYNC_ON_LEVEL: True,
+    CONF_MODE: MODE_PARAMETER_SYNC,
     CONF_TRIGGER_ON_DARK: False,
     CONF_CONTACT_FAILSAFE_S: 0,
     CONF_CORRECT_DRIFT: False,

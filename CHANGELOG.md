@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.3.0 – 2026-12-03
+
+- **Switching behaviour replaces the two boolean flags.** One selector per room with four states
+  (`inherit`, `device_fade`, `parameter_sync`, `calls_only`) and a three-state selector in the
+  global defaults. There is no migration from the old boolean flags: a room created before 0.3
+  sets the selector once after upgrading.
+- `device_fade` now always writes the OnLevel (it carries the brightness), and
+  `parameter_sync` keeps OnLevel and the transition times in sync as well.
+- New `calls_only` mode writes no light settings at all (the presence sensor's hold time stays
+  synced) and emulates the fade-out by ramping to brightness 1 and then switching off.
+- The sync sensor no longer reports `incomplete` for lights whose platform provides no
+  transition entities (only Matter exposes them) and no longer requires an OnLevel unless
+  `device_fade` needs it.
+- The contact failsafe is armed on startup when a contact is already open, the light is on and
+  nobody is present.
+
 ## 0.2.0 – 2026-12-02
 
 First published release (Marketplace/HACS).

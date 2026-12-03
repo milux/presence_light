@@ -251,7 +251,7 @@ def test_descriptions_exist_for_unclear_fields() -> None:
         "trigger_on_dark",
         "correct_drift",
         "contact_failsafe_s",
-        "sync_on_level",
+        "mode",
     }
     paths = [
         ("config", "step", "user"),

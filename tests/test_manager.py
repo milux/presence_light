@@ -1,4 +1,4 @@
-"""Run flow, re-trigger, failsafe and sync."""
+""""Run flow, re-trigger, failsafe and sync."""
 
 from __future__ import annotations
 
@@ -48,7 +48,7 @@ async def test_path_a_on_with_transition(
     assert count(services, "number", "set_value") == 0
 
 
-async def test_off_is_parameterless_and_without_delay(
+async def test_off_has_no_parameters_and_no_delay(
     hass: HomeAssistant, build: Factory, services: list[Call], clock: Clock
 ) -> None:
     await build()
@@ -61,10 +61,10 @@ async def test_off_is_parameterless_and_without_delay(
     assert clock.calls == []
 
 
-async def test_path_b_parameterless_and_recheck(
+async def test_device_fade_and_recheck(
     hass: HomeAssistant, build: Factory, services: list[Call], clock: Clock
 ) -> None:
-    await build(room={"parameterless": True})
+    await build(room={"mode": "device_fade"})
     hass.states.async_set(PRESENCE, "on")
     await wait_until(lambda: count(services, "light", "turn_on") == 2)
     for data in calls(services, "light", "turn_on"):
@@ -79,7 +79,7 @@ async def test_path_b_parameterless_and_recheck(
 async def test_recheck_time_grows_with_fade(
     hass: HomeAssistant, build: Factory, services: list[Call], clock: Clock
 ) -> None:
-    await build(room={"parameterless": True, "fade_time": 3.0})
+    await build(room={"mode": "device_fade", "fade_time": 3.0})
     hass.states.async_set(PRESENCE, "on")
     await wait_until(lambda: len(clock.calls) == 1)
     assert clock.calls[0] == pytest.approx(3.2)
@@ -88,7 +88,7 @@ async def test_recheck_time_grows_with_fade(
 async def test_recheck_only_for_switched_off(
     hass: HomeAssistant, build: Factory, services: list[Call], clock: Clock
 ) -> None:
-    await build(room={"parameterless": True})
+    await build(room={"mode": "device_fade"})
     hass.states.async_set(PRESENCE, "on")
     await wait_until(lambda: len(clock.calls) == 1)
     hass.states.async_set(LIGHT_1, "on")
@@ -100,7 +100,7 @@ async def test_recheck_only_for_switched_off(
 async def test_retrigger_cancels_recheck(
     hass: HomeAssistant, build: Factory, services: list[Call], clock: Clock
 ) -> None:
-    manager = await build(room={"parameterless": True})
+    manager = await build(room={"mode": "device_fade"})
     hass.states.async_set(PRESENCE, "on")
     await wait_until(lambda: len(clock.calls) == 1)
     hass.states.async_set(PRESENCE, "off")
@@ -115,7 +115,7 @@ async def test_retrigger_cancels_recheck(
 async def test_triple_retrigger_leaves_only_last(
     hass: HomeAssistant, build: Factory, services: list[Call], clock: Clock
 ) -> None:
-    manager = await build(room={"parameterless": True})
+    manager = await build(room={"mode": "device_fade"})
     hass.states.async_set(PRESENCE, "on")
     await wait_until(lambda: len(clock.calls) == 1)
     hass.states.async_set(PRESENCE, "off")
@@ -131,7 +131,7 @@ async def test_triple_retrigger_leaves_only_last(
 async def test_ignored_trigger_does_not_cancel(
     hass: HomeAssistant, build: Factory, services: list[Call], clock: Clock
 ) -> None:
-    manager = await build(room={"parameterless": True})
+    manager = await build(room={"mode": "device_fade"})
     hass.states.async_set(PRESENCE, "on")
     await wait_until(lambda: len(clock.calls) == 1)
     hass.states.async_set(PRESENCE, "unavailable")
@@ -242,17 +242,17 @@ async def test_helper_change_applies_to_lights_that_are_on(
     assert data["color_temp_kelvin"] == 2700
 
 
-async def test_helper_change_sends_level_even_when_parameterless(
+async def test_helper_change_sends_level_in_device_fade(
     hass: HomeAssistant, build: Factory, services: list[Call], clock: Clock
 ) -> None:
     hass.states.async_set(HELPER, "off")
     manager = await build(
-        room={"parameterless": True},
+        room={"mode": "device_fade"},
         options={"minimal_helper": HELPER, "minimal_brightness": 3},
     )
     hass.states.async_set(PRESENCE, "on")
     await wait_until(lambda: count(services, "light", "turn_on") == 2)
-    clock.tor.set()  # let the parameterless re-check run
+    clock.tor.set()  # let the device-fade re-check run
     await wait_until(lambda: count(services, "light", "turn_on") == 4)
     hass.states.async_set(LIGHT_1, "on")
     hass.states.async_set(LIGHT_2, "on")
@@ -530,3 +530,89 @@ async def test_incomplete_without_hold_time(
     mapping.hold_time = None
     manager = await build()
     assert manager.sync_status() is SyncStatus.INCOMPLETE
+
+
+async def test_parameter_sync_writes_on_level(
+    hass: HomeAssistant, build: Factory, services: list[Call]
+) -> None:
+    hass.states.async_set(ONLEVEL_1, "1", {"min": 0, "max": 255, "step": 1})
+    hass.states.async_set(ONLEVEL_2, "1", {"min": 0, "max": 255, "step": 1})
+    await build(room={"mode": "parameter_sync"})
+    hass.states.async_set(PRESENCE, "on")
+    await wait_until(lambda: count(services, "light", "turn_on") == 2)
+    writes = calls(services, "number", "set_value")
+    assert {w["entity_id"] for w in writes} == {ONLEVEL_1, ONLEVEL_2}
+    for data in calls(services, "light", "turn_on"):
+        assert data["brightness"] == 255
+        assert data["transition"] == 1.0
+
+
+async def test_calls_only_sends_parameters_and_writes_nothing(
+    hass: HomeAssistant, build: Factory, services: list[Call], clock: Clock
+) -> None:
+    hass.states.async_set(ONLEVEL_1, "1", {"min": 0, "max": 255, "step": 1})
+    hass.states.async_set(ONLEVEL_2, "1", {"min": 0, "max": 255, "step": 1})
+    manager = await build(room={"mode": "calls_only"})
+    hass.states.async_set(PRESENCE, "on")
+    await wait_until(lambda: count(services, "light", "turn_on") == 2)
+    for data in calls(services, "light", "turn_on"):
+        assert data["brightness"] == 255
+        assert data["transition"] == 1.0
+    assert count(services, "number", "set_value") == 0
+    assert {t["kind"] for t in manager.targets_report()} == {"hold"}
+
+
+async def test_calls_only_emulates_the_fade_out(
+    hass: HomeAssistant, build: Factory, services: list[Call], clock: Clock
+) -> None:
+    await build(room={"mode": "calls_only"})
+    for light in (LIGHT_1, LIGHT_2):
+        hass.states.async_set(light, "on", {"supported_color_modes": ["brightness"]})
+    hass.states.async_set(PRESENCE, "on")
+    await wait_until(lambda: count(services, "light", "turn_on") == 2)
+    hass.states.async_set(PRESENCE, "off")
+    await wait_until(lambda: len(calls(services, "light", "turn_on")) == 4)
+    for data in calls(services, "light", "turn_on")[2:]:
+        assert data["brightness"] == 1
+        assert data["transition"] == 1.0
+    # The ramp is awaited before the light is switched off.
+    assert count(services, "light", "turn_off") == 0
+    await wait_until(lambda: clock.calls == [pytest.approx(1.2)])
+    clock.tor.set()
+    await wait_until(lambda: count(services, "light", "turn_off") == 2)
+    for data in calls(services, "light", "turn_off"):
+        assert set(data) == {"entity_id"}
+
+
+async def test_calls_only_skips_the_ramp_for_lights_that_are_off(
+    hass: HomeAssistant, build: Factory, services: list[Call], clock: Clock
+) -> None:
+    await build(room={"mode": "calls_only"})
+    hass.states.async_set(PRESENCE, "on")
+    await wait_until(lambda: count(services, "light", "turn_on") == 2)
+    hass.states.async_set(PRESENCE, "off")
+    await wait_until(lambda: count(services, "light", "turn_off") == 2)
+    assert clock.calls == []
+
+
+async def test_non_matter_lights_without_transitions_are_complete(
+    hass: HomeAssistant, build: Factory, mapping: DeviceMapping
+) -> None:
+    for binding in mapping.lights:
+        binding.transitions = {}
+        binding.matter = False
+    manager = await build(room={"mode": "parameter_sync"})
+    assert manager.sync_status() is SyncStatus.IN_SYNC
+
+
+async def test_failsafe_is_armed_on_startup(
+    hass: HomeAssistant, build: Factory, services: list[Call]
+) -> None:
+    hass.states.async_set(CONTACT, "on")
+    hass.states.async_set(LIGHT_1, "on")
+    hass.states.async_set(LIGHT_2, "on")
+    manager = await build(room={"contacts": [CONTACT], "contact_failsafe_s": 30})
+    assert manager._failsafe_unsub is not None
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=31))
+    await wait_until(lambda: count(services, "light", "turn_off") == 2)
+    assert "failsafe off" in manager._history[-1].reason

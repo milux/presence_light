@@ -8,13 +8,12 @@
         "data": {
           "fade_time": "Fade-Zeit",
           "hold_time": "Haltezeit",
+          "mode": "Einschaltverhalten",
           "lux_threshold": "Lux-Schwelle",
           "minimal_brightness": "Helligkeit im Nachtmodus",
           "color_temperature": "Farbtemperatur",
           "minimal_color_temperature": "Farbtemperatur im Nachtmodus",
           "contact_failsafe_s": "Sicherheitsabschaltung nach Kontaktöffnung",
-          "parameterless": "Parameterlos einschalten (Geräte-Fade)",
-          "sync_on_level": "OnLevel nachführen",
           "trigger_on_dark": "Bei Dunkelheit während Belegung einschalten",
           "correct_drift": "Abweichungen automatisch korrigieren",
           "dry_run": "Dry Run"
@@ -23,7 +22,7 @@
           "trigger_on_dark": "Ist der Raum bereits belegt, wenn es dunkel wird (Sonne unter dem Horizont oder Lux unter der Schwelle), wird das Licht auch ohne neue Bewegung eingeschaltet.",
           "correct_drift": "Weicht der Gerätewert vom Sollwert ab (zum Beispiel nach einer manuellen Änderung), wird er automatisch erneut geschrieben. Ohne diese Option werden Abweichungen nur angezeigt.",
           "contact_failsafe_s": "Nach einer Kontaktöffnung wird das Licht nach dieser Zeit wieder ausgeschaltet, wenn in der Zwischenzeit keine Präsenz erkannt wurde. 0 schaltet die Sicherheitsabschaltung ab.",
-          "sync_on_level": "Bei parameterlosem Einschalten wird der OnLevel immer geschrieben, weil nur er die Helligkeit überträgt (auch im Nachtmodus). Ohne parameterloses Einschalten gilt die Option strikt: Ist sie aus, bleibt der OnLevel des Geräts unverändert und die Helligkeit steht im Einschaltbefehl."
+          "mode": "Geräte-Fade: Der Einschaltbefehl enthält keine Helligkeit und keine Fade-Zeit; OnLevel, Ein-/Aus-Fadezeiten und Haltezeit werden geschrieben, der OnLevel überträgt die Helligkeit, danach wird der Einschaltvorgang geprüft. Helligkeit im Befehl: Helligkeit und Fade-Zeit stehen im Befehl, OnLevel und Gerätezeiten werden trotzdem nachgeführt. Nur Befehle: Es werden keine Einstellungen der Leuchten geschrieben (die Haltezeit des Präsenzsensors wird weiterhin nachgeführt); das Ausschalten wird mit einer Rampe auf die niedrigste Stufe und anschließendem Ausschalten nachgebildet, die geräteeigene Fade-Zeit bleibt unberührt. „Erben“ übernimmt den globalen Standard."
         }
       }
     },
@@ -38,13 +37,12 @@
         "data": {
           "fade_time": "Fade-Zeit",
           "hold_time": "Haltezeit",
+          "mode": "Einschaltverhalten",
           "lux_threshold": "Lux-Schwelle",
           "minimal_brightness": "Helligkeit im Nachtmodus",
           "color_temperature": "Farbtemperatur",
           "minimal_color_temperature": "Farbtemperatur im Nachtmodus",
           "contact_failsafe_s": "Sicherheitsabschaltung nach Kontaktöffnung",
-          "parameterless": "Parameterlos einschalten (Geräte-Fade)",
-          "sync_on_level": "OnLevel nachführen",
           "trigger_on_dark": "Bei Dunkelheit während Belegung einschalten",
           "correct_drift": "Abweichungen automatisch korrigieren",
           "dry_run": "Dry Run"
@@ -53,7 +51,7 @@
           "trigger_on_dark": "Ist der Raum bereits belegt, wenn es dunkel wird (Sonne unter dem Horizont oder Lux unter der Schwelle), wird das Licht auch ohne neue Bewegung eingeschaltet.",
           "correct_drift": "Weicht der Gerätewert vom Sollwert ab (zum Beispiel nach einer manuellen Änderung), wird er automatisch erneut geschrieben. Ohne diese Option werden Abweichungen nur angezeigt.",
           "contact_failsafe_s": "Nach einer Kontaktöffnung wird das Licht nach dieser Zeit wieder ausgeschaltet, wenn in der Zwischenzeit keine Präsenz erkannt wurde. 0 schaltet die Sicherheitsabschaltung ab.",
-          "sync_on_level": "Bei parameterlosem Einschalten wird der OnLevel immer geschrieben, weil nur er die Helligkeit überträgt (auch im Nachtmodus). Ohne parameterloses Einschalten gilt die Option strikt: Ist sie aus, bleibt der OnLevel des Geräts unverändert und die Helligkeit steht im Einschaltbefehl."
+          "mode": "Geräte-Fade: Der Einschaltbefehl enthält keine Helligkeit und keine Fade-Zeit; OnLevel, Ein-/Aus-Fadezeiten und Haltezeit werden geschrieben, der OnLevel überträgt die Helligkeit, danach wird der Einschaltvorgang geprüft. Helligkeit im Befehl: Helligkeit und Fade-Zeit stehen im Befehl, OnLevel und Gerätezeiten werden trotzdem nachgeführt. Nur Befehle: Es werden keine Einstellungen der Leuchten geschrieben (die Haltezeit des Präsenzsensors wird weiterhin nachgeführt); das Ausschalten wird mit einer Rampe auf die niedrigste Stufe und anschließendem Ausschalten nachgebildet, die geräteeigene Fade-Zeit bleibt unberührt. „Erben“ übernimmt den globalen Standard."
         }
       }
     }
@@ -91,6 +89,7 @@
               "data": {
                 "fade_time": "Fade-Zeit",
                 "hold_time": "Haltezeit",
+                "mode": "Einschaltverhalten",
                 "lux_threshold": "Lux-Schwelle",
                 "minimal_brightness": "Helligkeit im Nachtmodus",
                 "color_temperature": "Farbtemperatur",
@@ -99,8 +98,6 @@
                 "lux_sensor": "Lux-Sensor",
                 "contacts": "Tür-/Fensterkontakte",
                 "contact_failsafe_s": "Sicherheitsabschaltung nach Kontaktöffnung",
-                "parameterless": "Parameterlos einschalten",
-                "sync_on_level": "OnLevel nachführen",
                 "trigger_on_dark": "Bei Dunkelheit während Belegung einschalten",
                 "correct_drift": "Abweichungen automatisch korrigieren",
                 "dry_run": "Dry Run"
@@ -109,8 +106,8 @@
                 "trigger_on_dark": "Ist der Raum bereits belegt, wenn es dunkel wird (Sonne unter dem Horizont oder Lux unter der Schwelle), wird das Licht auch ohne neue Bewegung eingeschaltet.",
                 "correct_drift": "Weicht der Gerätewert vom Sollwert ab (zum Beispiel nach einer manuellen Änderung), wird er automatisch erneut geschrieben. Ohne diese Option werden Abweichungen nur angezeigt.",
                 "contact_failsafe_s": "Nach einer Kontaktöffnung wird das Licht nach dieser Zeit wieder ausgeschaltet, wenn in der Zwischenzeit keine Präsenz erkannt wurde. 0 schaltet die Sicherheitsabschaltung ab.",
-                "sync_on_level": "Bei parameterlosem Einschalten wird der OnLevel immer geschrieben, weil nur er die Helligkeit überträgt (auch im Nachtmodus). Ohne parameterloses Einschalten gilt die Option strikt: Ist sie aus, bleibt der OnLevel des Geräts unverändert und die Helligkeit steht im Einschaltbefehl.",
-                "minimal_helper": "Ist der Helfer eingeschaltet, gilt der Nachtmodus (Helligkeit und Farbtemperatur im Nachtmodus). Ändert er seinen Zustand, während Leuchten an sind, wird der neue Wert sofort mit der Fade-Zeit angewendet; ausgeschaltete Leuchten bekommen ihn beim nächsten Einschalten."
+                "minimal_helper": "Ist der Helfer eingeschaltet, gilt der Nachtmodus (Helligkeit und Farbtemperatur im Nachtmodus). Ändert er seinen Zustand, während Leuchten an sind, wird der neue Wert sofort mit der Fade-Zeit angewendet; ausgeschaltete Leuchten bekommen ihn beim nächsten Einschalten.",
+                "mode": "Geräte-Fade: Der Einschaltbefehl enthält keine Helligkeit und keine Fade-Zeit; OnLevel, Ein-/Aus-Fadezeiten und Haltezeit werden geschrieben, der OnLevel überträgt die Helligkeit, danach wird der Einschaltvorgang geprüft. Helligkeit im Befehl: Helligkeit und Fade-Zeit stehen im Befehl, OnLevel und Gerätezeiten werden trotzdem nachgeführt. Nur Befehle: Es werden keine Einstellungen der Leuchten geschrieben (die Haltezeit des Präsenzsensors wird weiterhin nachgeführt); das Ausschalten wird mit einer Rampe auf die niedrigste Stufe und anschließendem Ausschalten nachgebildet, die geräteeigene Fade-Zeit bleibt unberührt. „Erben“ übernimmt den globalen Standard."
               }
             }
           }
@@ -138,6 +135,14 @@
         "inherit": "Erben (Standard)",
         "enabled": "Ja",
         "disabled": "Nein"
+      }
+    },
+    "mode": {
+      "options": {
+        "inherit": "Erben (Standard)",
+        "device_fade": "Geräte-Fade (OnLevel + Gerätezeiten)",
+        "parameter_sync": "Helligkeit im Befehl, Gerätewerte nachführen",
+        "calls_only": "Nur Befehle (keine Leuchten-Einstellungen)"
       }
     }
   },

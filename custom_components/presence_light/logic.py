@@ -6,6 +6,9 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any, Literal
 
+from homeassistant.components.light import ATTR_SUPPORTED_COLOR_MODES
+from homeassistant.core import State
+
 from .const import VERIFICATION_MIN, VERIFICATION_PADDING
 from .models import Settings
 
@@ -168,16 +171,27 @@ def compute_setpoint(settings: Settings, helper_state: str | None) -> Setpoint:
 
 
 def build_light_data(
-    item: Setpoint, parameterless: bool, fade_time: float
+    item: Setpoint, with_parameters: bool, fade_time: float
 ) -> dict[str, Any]:
-    """Builds the data for light.turn_on (path A or B)."""
+    """Builds the data for light.turn_on (path A/C or B)."""
     data: dict[str, Any] = {}
-    if not parameterless:
+    if with_parameters:
         data["brightness"] = item.brightness
         data["transition"] = max(0.1, fade_time)
     if item.color_temperature is not None:
         data["color_temp_kelvin"] = item.color_temperature
     return data
+
+
+def build_fade_out_data(fade_time: float) -> dict[str, Any]:
+    """Builds the emulated fade-out step used without device settings."""
+    return {"brightness": 1, "transition": max(0.1, fade_time)}
+
+
+def supports_brightness(state: State) -> bool:
+    """Whether the light accepts a brightness value."""
+    modes = state.attributes.get(ATTR_SUPPORTED_COLOR_MODES) or ()
+    return any(mode != "onoff" for mode in modes)
 
 
 def verification_delay(fade_time: float) -> float:

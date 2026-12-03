@@ -293,7 +293,8 @@ def build_mapping(hass: HomeAssistant, config: RoomConfig) -> DeviceMapping:
             binding.on_level = manual[0]
         elif len(manual) > 1:
             binding.notes.append("several manual OnLevel entities on the device")
-        if reg.platform != "matter":
+        binding.matter = reg.platform == "matter"
+        if not binding.matter:
             binding.notes.append("not a Matter light: transition times not managed")
         else:
             numbers = _numbers_on_device(hass, ent_reg, reg.device_id)

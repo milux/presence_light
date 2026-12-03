@@ -27,12 +27,14 @@ from .const import (
     CONF_MINIMAL_BRIGHTNESS,
     CONF_MINIMAL_COLOR_TEMPERATURE,
     CONF_MINIMAL_HELPER,
-    CONF_PARAMETERLESS,
+    CONF_MODE,
     CONF_PRESENCE,
-    CONF_SYNC_ON_LEVEL,
     CONF_TARGET,
     CONF_TRIGGER_ON_DARK,
     DEFAULTS,
+    MODE_CALLS_ONLY,
+    MODE_DEVICE_FADE,
+    MODES,
     PENDING_TIMEOUT,
     SETTING_KEYS,
 )
@@ -53,6 +55,17 @@ def _as_int(value: Any) -> int | None:
     return None if value is None else int(value)
 
 
+def effective_mode(
+    overrides: Mapping[str, Any], defaults: Mapping[str, Any]
+) -> str:
+    """Switching mode of a room, falling back to the global default."""
+    for source in (overrides, defaults):
+        value = source.get(CONF_MODE)
+        if not _empty(value) and value in MODES:
+            return str(value)
+    return str(DEFAULTS[CONF_MODE])
+
+
 @dataclass(frozen=True, slots=True)
 class Settings:
     """Effective settings of a room (override or default)."""
@@ -63,15 +76,24 @@ class Settings:
     minimal_brightness: int
     color_temperature: int | None
     minimal_color_temperature: int
-    parameterless: bool
+    mode: str
     minimal_helper: str | None
     lux_sensor: str | None
     contacts: tuple[str, ...]
-    sync_on_level: bool
     trigger_on_dark: bool
     contact_failsafe_s: int
     correct_drift: bool
     dry_run: bool
+
+    @property
+    def device_fade(self) -> bool:
+        """The device fades and carries the brightness through its OnLevel."""
+        return self.mode == MODE_DEVICE_FADE
+
+    @property
+    def writes_on_level(self) -> bool:
+        """The OnLevel is written, because the mode manages device settings."""
+        return self.mode != MODE_CALLS_ONLY
 
 
 def resolve_settings(
@@ -93,11 +115,10 @@ def resolve_settings(
         minimal_brightness=min(100, max(1, int(fetch(CONF_MINIMAL_BRIGHTNESS)))),
         color_temperature=_as_int(fetch(CONF_COLOR_TEMPERATURE)),
         minimal_color_temperature=int(fetch(CONF_MINIMAL_COLOR_TEMPERATURE)),
-        parameterless=bool(fetch(CONF_PARAMETERLESS)),
+        mode=effective_mode(overrides, defaults),
         minimal_helper=fetch(CONF_MINIMAL_HELPER),
         lux_sensor=fetch(CONF_LUX_SENSOR),
         contacts=tuple(fetch(CONF_CONTACTS) or ()),
-        sync_on_level=bool(fetch(CONF_SYNC_ON_LEVEL)),
         trigger_on_dark=bool(fetch(CONF_TRIGGER_ON_DARK)),
         contact_failsafe_s=int(fetch(CONF_CONTACT_FAILSAFE_S) or 0),
         correct_drift=bool(fetch(CONF_CORRECT_DRIFT)),
@@ -120,6 +141,8 @@ def resolve_sources(
     """Source of every effective setting (mirrors resolve_settings)."""
     sources: dict[str, SettingSource] = {}
     for key in SETTING_KEYS:
+        if key == CONF_MODE:
+            continue
         if not _empty(overrides.get(key)):
             sources[key] = SettingSource.ROOM
         elif not _empty(defaults.get(key)):
@@ -128,6 +151,12 @@ def resolve_sources(
             sources[key] = SettingSource.BUILTIN
         else:
             sources[key] = SettingSource.UNSET
+    if not _empty(overrides.get(CONF_MODE)):
+        sources[CONF_MODE] = SettingSource.ROOM
+    elif not _empty(defaults.get(CONF_MODE)):
+        sources[CONF_MODE] = SettingSource.GLOBAL
+    else:
+        sources[CONF_MODE] = SettingSource.BUILTIN
     return sources
 
 
@@ -187,6 +216,7 @@ class LightBinding:
     on_level: str | None = None
     transitions: dict[str, str] = field(default_factory=dict)
     notes: list[str] = field(default_factory=list)
+    matter: bool = False
 
 
 @dataclass(slots=True)

@@ -39,6 +39,9 @@ from .const import (
     HOLD_TOLERANCE,
     LIGHT_TIMEOUT,
     LOG_SIZE,
+    MODE_CALLS_ONLY,
+    MODE_DEVICE_FADE,
+    MODE_PARAMETER_SYNC,
     NUMBER_TIMEOUT,
     ONLEVEL_CACHE_S,
     ONLEVEL_TOLERANCE,
@@ -46,6 +49,7 @@ from .const import (
     RETRY_THROTTLE,
     SUN_ENTITY,
     SYNC_DEBOUNCE,
+    VERIFICATION_PADDING,
 )
 from .devices import WriteStatus, as_number, clamp, write_number
 from .discovery import build_mapping
@@ -53,10 +57,12 @@ from .logic import (
     DecisionInput,
     Setpoint,
     Trigger,
+    build_fade_out_data,
     build_light_data,
     compute_setpoint,
     decide,
     is_dark,
+    supports_brightness,
     verification_delay,
 )
 from .models import (
@@ -207,11 +213,30 @@ class RoomManager:
     @callback
     def _started(self, _hass: HomeAssistant) -> None:
         _ = self.mapping
+        self._arm_failsafe_on_start()
         self.entry.async_create_background_task(
             self.hass,
             self.async_sync(write=self.settings.correct_drift),
             f"{DOMAIN}_{self.subentry_id}_start",
         )
+
+    @callback
+    def _arm_failsafe_on_start(self) -> None:
+        """Arms the failsafe when a contact is already open after a restart."""
+        s = self.settings
+        if s.contact_failsafe_s <= 0 or not s.contacts or self._active:
+            return
+        presence = self.hass.states.get(self.config.presence)
+        if presence is not None and presence.state == STATE_ON:
+            return
+        if not self._on_lights():
+            return
+        if any(
+            (state := self.hass.states.get(contact)) is not None
+            and state.state == STATE_ON
+            for contact in s.contacts
+        ):
+            self._start_failsafe()
 
     @callback
     def stop(self) -> None:
@@ -450,7 +475,13 @@ class RoomManager:
         entry.branch = "night" if item.night else "day"
         # A light that is already on ignores the OnLevel, so the level has to be
         # part of the command (path A) no matter how switching on works.
-        entry.path = "A" if running or not s.parameterless else "B"
+        entry.path = (
+            "A"
+            if running or s.mode == MODE_PARAMETER_SYNC
+            else "B"
+            if s.mode == MODE_DEVICE_FADE
+            else "C"
+        )
         entry.brightness_pct = item.brightness_pct
         entry.color_temperature = item.color_temperature
         entry.skipped = list(mapping.skipped)
@@ -468,16 +499,16 @@ class RoomManager:
         if s.dry_run:
             entry.notes.append("dry run: no service calls")
             return
-        # Parameterless switching sends no brightness, so the device's OnLevel
-        # is the only way to set it - it has to be written. Otherwise syncing
-        # the OnLevel is optional (the value sent with turn_on is authoritative).
-        if s.parameterless or s.sync_on_level:
+        # Device fade sends no brightness, so the device's OnLevel is the only
+        # way to set it - it has to be written. The syncing mode writes it as
+        # well, so wall switches and other actors turn on at the same level.
+        if s.writes_on_level:
             await self._write_on_level(mapping.lights, item.onlevel, entry)
-        data = build_light_data(item, s.parameterless, s.fade_time)
+        data = build_light_data(item, not s.device_fade, s.fade_time)
         await self._parallel(
             entry, [(light, self._light_call("turn_on", light, data)) for light in lights]
         )
-        if s.parameterless:
+        if s.device_fade:
             await self._sleep(verification_delay(s.fade_time))
             await self._recheck(entry, lights, data)
 
@@ -489,10 +520,10 @@ class RoomManager:
             entry.notes.append("dry run: no service calls")
             return
         entry.notes.append("applied to lights already on: " + ", ".join(lights))
-        if s.parameterless or s.sync_on_level:
+        if s.writes_on_level:
             bindings = [b for b in mapping.lights if b.light in lights]
             await self._write_on_level(bindings, item.onlevel, entry)
-        data = build_light_data(item, False, s.fade_time)
+        data = build_light_data(item, True, s.fade_time)
         await self._parallel(
             entry, [(light, self._light_call("turn_on", light, data)) for light in lights]
         )
@@ -500,7 +531,13 @@ class RoomManager:
     async def _run_off(self, entry: Decision) -> None:
         s = self.settings
         entry.dry_run = s.dry_run
-        entry.path = "B" if s.parameterless else "A"
+        entry.path = (
+            "B"
+            if s.mode == MODE_DEVICE_FADE
+            else "C"
+            if s.mode == MODE_CALLS_ONLY
+            else "A"
+        )
         self._log_decision(entry)
         lights = [b.light for b in self.mapping.lights]
         if not lights:
@@ -509,9 +546,42 @@ class RoomManager:
         if s.dry_run:
             entry.notes.append("dry run: no service calls")
             return
+        if s.mode == MODE_CALLS_ONLY:
+            await self._run_off_emulated(entry, lights)
+            return
         await self._parallel(
             entry, [(light, self._light_call("turn_off", light, {})) for light in lights]
         )
+
+    async def _run_off_emulated(self, entry: Decision, lights: list[str]) -> None:
+        """Fades running lights to the lowest level before switching them off.
+
+        Only used without device settings: the native off-transition is not
+        managed, so the ramp is sent as a command parameter instead.
+        """
+        fade_time = self.settings.fade_time
+        ramps: list[str] = []
+        for light in lights:
+            state = self.hass.states.get(light)
+            if state is None or state.state != STATE_ON:
+                continue
+            if fade_time > 0 and supports_brightness(state):
+                ramps.append(light)
+        off = [(light, self._light_call("turn_off", light, {})) for light in lights]
+        if not ramps:
+            await self._parallel(entry, off)
+            return
+        data = build_fade_out_data(fade_time)
+        try:
+            await self._parallel(
+                entry,
+                [(light, self._light_call("turn_on", light, data)) for light in ramps],
+            )
+            entry.notes.append("fade-out emulated: " + ", ".join(ramps))
+            await self._sleep(fade_time + VERIFICATION_PADDING)
+        finally:
+            # A cancelled run must not leave a light at the ramp level.
+            await self._parallel(entry, off)
 
     async def _recheck(
         self, entry: Decision, lights: list[str], data: dict[str, Any]
@@ -659,9 +729,15 @@ class RoomManager:
             else:
                 current[entity_id] = SyncItem(entity_id, kind, target_value, tolerance)
 
-        for binding in mapping.lights:
-            for entity_id in binding.transitions.values():
-                item(entity_id, SyncKind.FADE, self.settings.fade_time, FADE_TOLERANCE)
+        if self.settings.mode != MODE_CALLS_ONLY:
+            for binding in mapping.lights:
+                for entity_id in binding.transitions.values():
+                    item(
+                        entity_id,
+                        SyncKind.FADE,
+                        self.settings.fade_time,
+                        FADE_TOLERANCE,
+                    )
         if mapping.hold_time:
             item(
                 mapping.hold_time,
@@ -874,11 +950,13 @@ class RoomManager:
         s = self.settings
         if not z.lights or z.hold_time is None:
             return True
-        if any(not b.transitions for b in z.lights):
+        if s.mode == MODE_CALLS_ONLY:
+            return False
+        # Transitions only exist for Matter lights; other platforms keep their
+        # own ramp and are not a gap.
+        if any(b.matter and not b.transitions for b in z.lights):
             return True
-        return (s.parameterless or s.sync_on_level) and any(
-            b.on_level is None for b in z.lights
-        )
+        return s.device_fade and any(b.on_level is None for b in z.lights)
 
     def sync_status(self) -> SyncStatus:
         """Aggregated sync status."""

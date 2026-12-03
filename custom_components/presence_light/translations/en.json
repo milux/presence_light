@@ -8,13 +8,12 @@
         "data": {
           "fade_time": "Fade time",
           "hold_time": "Hold time",
+          "mode": "Switching behaviour",
           "lux_threshold": "Lux threshold",
           "minimal_brightness": "Night mode brightness",
           "color_temperature": "Color temperature",
           "minimal_color_temperature": "Night mode color temperature",
           "contact_failsafe_s": "Failsafe after contact opened",
-          "parameterless": "Turn on parameterless (device fade)",
-          "sync_on_level": "Keep OnLevel in sync",
           "trigger_on_dark": "Turn on when it gets dark during occupancy",
           "correct_drift": "Correct drift automatically",
           "dry_run": "Dry Run"
@@ -23,7 +22,7 @@
           "trigger_on_dark": "If the room is already occupied when it gets dark (sun below the horizon or lux below the threshold), the light is switched on even without new motion.",
           "correct_drift": "If the device value differs from the target value (for example after a manual change), it is written again automatically. Without this option, deviations are only shown.",
           "contact_failsafe_s": "After a contact opens, the light is switched off again after this time if no presence was detected in the meantime. 0 disables the failsafe.",
-          "sync_on_level": "With parameterless switching the OnLevel is always written, because it is the only way to pass the brightness (night mode included). Without parameterless switching the option is strict: when off, the device's OnLevel is left untouched and the brightness is sent with the turn-on call."
+          "mode": "Device fade: the turn-on call carries neither brightness nor a transition; OnLevel, on/off transition times and hold time are written, the OnLevel carries the brightness, and the turn-on is verified afterwards. Brightness in the call: brightness and transition are sent with the call, OnLevel and device times are kept in sync anyway. Commands only: no light settings are written (the presence sensor's hold time is still kept in sync); switching off is emulated by ramping to the lowest level and then turning off, leaving the device's own fade time untouched. Inherit uses the global default."
         }
       }
     },
@@ -38,13 +37,12 @@
         "data": {
           "fade_time": "Fade time",
           "hold_time": "Hold time",
+          "mode": "Switching behaviour",
           "lux_threshold": "Lux threshold",
           "minimal_brightness": "Night mode brightness",
           "color_temperature": "Color temperature",
           "minimal_color_temperature": "Night mode color temperature",
           "contact_failsafe_s": "Failsafe after contact opened",
-          "parameterless": "Turn on parameterless (device fade)",
-          "sync_on_level": "Keep OnLevel in sync",
           "trigger_on_dark": "Turn on when it gets dark during occupancy",
           "correct_drift": "Correct drift automatically",
           "dry_run": "Dry Run"
@@ -53,7 +51,7 @@
           "trigger_on_dark": "If the room is already occupied when it gets dark (sun below the horizon or lux below the threshold), the light is switched on even without new motion.",
           "correct_drift": "If the device value differs from the target value (for example after a manual change), it is written again automatically. Without this option, deviations are only shown.",
           "contact_failsafe_s": "After a contact opens, the light is switched off again after this time if no presence was detected in the meantime. 0 disables the failsafe.",
-          "sync_on_level": "With parameterless switching the OnLevel is always written, because it is the only way to pass the brightness (night mode included). Without parameterless switching the option is strict: when off, the device's OnLevel is left untouched and the brightness is sent with the turn-on call."
+          "mode": "Device fade: the turn-on call carries neither brightness nor a transition; OnLevel, on/off transition times and hold time are written, the OnLevel carries the brightness, and the turn-on is verified afterwards. Brightness in the call: brightness and transition are sent with the call, OnLevel and device times are kept in sync anyway. Commands only: no light settings are written (the presence sensor's hold time is still kept in sync); switching off is emulated by ramping to the lowest level and then turning off, leaving the device's own fade time untouched. Inherit uses the global default."
         }
       }
     }
@@ -91,6 +89,7 @@
               "data": {
                 "fade_time": "Fade time",
                 "hold_time": "Hold time",
+                "mode": "Switching behaviour",
                 "lux_threshold": "Lux threshold",
                 "minimal_brightness": "Night mode brightness",
                 "color_temperature": "Color temperature",
@@ -99,8 +98,6 @@
                 "lux_sensor": "Lux sensor",
                 "contacts": "Door/window contacts",
                 "contact_failsafe_s": "Failsafe after contact opened",
-                "parameterless": "Turn on parameterless",
-                "sync_on_level": "Keep OnLevel in sync",
                 "trigger_on_dark": "Turn on when it gets dark during occupancy",
                 "correct_drift": "Correct drift automatically",
                 "dry_run": "Dry Run"
@@ -109,8 +106,8 @@
                 "trigger_on_dark": "If the room is already occupied when it gets dark (sun below the horizon or lux below the threshold), the light is switched on even without new motion.",
                 "correct_drift": "If the device value differs from the target value (for example after a manual change), it is written again automatically. Without this option, deviations are only shown.",
                 "contact_failsafe_s": "After a contact opens, the light is switched off again after this time if no presence was detected in the meantime. 0 disables the failsafe.",
-                "sync_on_level": "With parameterless switching the OnLevel is always written, because it is the only way to pass the brightness (night mode included). Without parameterless switching the option is strict: when off, the device's OnLevel is left untouched and the brightness is sent with the turn-on call.",
-                "minimal_helper": "When the helper is on, night mode applies (night mode brightness and color temperature). If it changes while lights are on, the new values are applied immediately with the fade time; lights that are off get them on their next turn-on."
+                "minimal_helper": "When the helper is on, night mode applies (night mode brightness and color temperature). If it changes while lights are on, the new values are applied immediately with the fade time; lights that are off get them on their next turn-on.",
+                "mode": "Device fade: the turn-on call carries neither brightness nor a transition; OnLevel, on/off transition times and hold time are written, the OnLevel carries the brightness, and the turn-on is verified afterwards. Brightness in the call: brightness and transition are sent with the call, OnLevel and device times are kept in sync anyway. Commands only: no light settings are written (the presence sensor's hold time is still kept in sync); switching off is emulated by ramping to the lowest level and then turning off, leaving the device's own fade time untouched. Inherit uses the global default."
               }
             }
           }
@@ -138,6 +135,14 @@
         "inherit": "Inherit (default)",
         "enabled": "Yes",
         "disabled": "No"
+      }
+    },
+    "mode": {
+      "options": {
+        "inherit": "Inherit (default)",
+        "device_fade": "Device fade (OnLevel + device times)",
+        "parameter_sync": "Brightness in call, keep device values in sync",
+        "calls_only": "Commands only (no light settings)"
       }
     }
   },
